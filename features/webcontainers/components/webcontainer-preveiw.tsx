@@ -197,14 +197,14 @@ const WebContainerPreview: React.FC<WebContainerPreviewProps> = ({
         const needsInstall = await shouldInstallDependencies(lockHash);
 
         if (needsInstall) {
-          if (terminalRef.current?.writeToTerminal) {
+        if (terminalRef.current?.writeToTerminal) {
             terminalRef.current.writeToTerminal(
               lockHash
                 ? "📦 Installing dependencies (new lockfile detected)...\r\n"
                 : "📦 Installing dependencies...\r\n",
             );
-          }
-
+        }
+        
           const installProcess = await instance.spawn("npm", [
             "install",
             "--prefer-offline",
@@ -213,26 +213,26 @@ const WebContainerPreview: React.FC<WebContainerPreviewProps> = ({
             "--legacy-peer-deps",
           ]);
 
-          installProcess.output.pipeTo(
-            new WritableStream({
-              write(data) {
-                if (terminalRef.current?.writeToTerminal) {
-                  terminalRef.current.writeToTerminal(data);
-                }
-              },
+        installProcess.output.pipeTo(
+          new WritableStream({
+            write(data) {
+              if (terminalRef.current?.writeToTerminal) {
+                terminalRef.current.writeToTerminal(data);
+              }
+            },
             }),
-          );
+        );
 
-          const installExitCode = await installProcess.exit;
+        const installExitCode = await installProcess.exit;
 
-          if (installExitCode !== 0) {
-            throw new Error(`Failed to install dependencies. Exit code: ${installExitCode}`);
-          }
+        if (installExitCode !== 0) {
+          throw new Error(`Failed to install dependencies. Exit code: ${installExitCode}`);
+        }
 
           await markDependenciesInstalled(lockHash);
 
-          if (terminalRef.current?.writeToTerminal) {
-            terminalRef.current.writeToTerminal("✅ Dependencies installed successfully\r\n");
+        if (terminalRef.current?.writeToTerminal) {
+          terminalRef.current.writeToTerminal("✅ Dependencies installed successfully\r\n");
           }
         } else {
           if (terminalRef.current?.writeToTerminal) {
